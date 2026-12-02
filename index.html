@@ -867,7 +867,7 @@
 
   <dialog id="requestDialog">
     <h3>Заявка готова</h3>
-    <p>Проверьте текст и отправьте в удобный мессенджер или скопируйте.</p>
+    <p>Проверьте текст и отправьте в удобный мессенджер. Если текст не подставился, нажмите «Скопировать» и вставьте вручную.</p>
     <textarea id="requestText" readonly></textarea>
     <div class="dialog-actions">
       <a class="btn" id="dialogTelegram" href="#" target="_blank" rel="noopener">Telegram</a>
@@ -893,7 +893,6 @@
       telegramHandle: "Telegram",
       whatsapp: "https://wa.me/79504301380",
       max: "https://max.ru/u/f9LHodD0cOITyvyV43a7s0n8Dm-K78VKhsWP81EsoAHpWgCVOQpHQdkrIp4",
-      maxShare: "https://max.ru/:share?text=",
       twoGis: "https://2gis.ru/krasnoyarsk/search/%D0%9A%D0%B0%D0%B1%D0%B8%D0%BD%D0%B5%D1%82%20%D0%BA%D0%BE%D1%81%D0%BC%D0%B5%D1%82%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D0%B8%20%D0%B8%20%D1%8D%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE/firm/70000001100096235/92.940164%2C56.054219/tab/reviews?m=92.940136%2C56.054245%2F19.74",
       map: "https://2gis.ru/krasnoyarsk/firm/70000001100096235",
       address: "Красноярск, ул. Краснодарская, 40а, стр. 1"
@@ -1126,7 +1125,7 @@
       requestText.value = message;
       telegramButton.setAttribute("href", `${config.telegram}?text=${encodeURIComponent(message)}`);
       whatsappButton.setAttribute("href", `${config.whatsapp}?text=${encodeURIComponent(message)}`);
-      maxButton.setAttribute("href", `${config.maxShare}${encodeURIComponent(message)}`);
+      maxButton.setAttribute("href", `${config.max}?text=${encodeURIComponent(message)}`);
       dialog.showModal();
     });
 
