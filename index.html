@@ -578,6 +578,8 @@
       transform: rotate(-135deg);
     }
 
+    .faq-more-btn--bottom { margin: 10px 0 24px; }
+
     .faq-more[hidden] { display: none; }
 
     details { border-bottom: 1px solid var(--line); }
@@ -1040,6 +1042,9 @@
             <p>На приёме я дам короткую инструкцию: что можно, что пока лучше исключить и на что смотреть. Если дома появятся вопросы, напишите в мессенджер - отвечу и при необходимости скорректирую уход.</p>
           </details>
         </div>
+        <button class="faq-more-btn faq-more-btn--bottom" type="button" id="faqMoreBottomBtn" aria-expanded="true" aria-controls="faqMore" hidden>
+          <span class="faq-more-label">Свернуть</span>
+        </button>
       </div>
     </section>
 
@@ -1273,15 +1278,28 @@
 
     const faqMore = document.getElementById("faqMore");
     const faqMoreBtn = document.getElementById("faqMoreBtn");
+    const faqMoreBottomBtn = document.getElementById("faqMoreBottomBtn");
 
     if (faqMore && faqMoreBtn) {
-      const faqMoreLabel = faqMoreBtn.querySelector(".faq-more-label");
-      faqMoreBtn.addEventListener("click", () => {
-        const willOpen = faqMore.hidden;
-        faqMore.hidden = !willOpen;
-        faqMoreBtn.setAttribute("aria-expanded", String(willOpen));
-        if (faqMoreLabel) faqMoreLabel.textContent = willOpen ? "Свернуть" : "Подробнее";
-      });
+      const setFaqMoreOpen = (open) => {
+        faqMore.hidden = !open;
+        faqMoreBtn.hidden = open;
+        faqMoreBtn.setAttribute("aria-expanded", String(open));
+        if (faqMoreBottomBtn) {
+          faqMoreBottomBtn.hidden = !open;
+          faqMoreBottomBtn.setAttribute("aria-expanded", String(open));
+        }
+      };
+
+      faqMoreBtn.addEventListener("click", () => setFaqMoreOpen(true));
+
+      if (faqMoreBottomBtn) {
+        faqMoreBottomBtn.addEventListener("click", () => {
+          setFaqMoreOpen(false);
+          faqMoreBtn.focus({ preventScroll: true });
+          faqMoreBtn.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      }
     }
 
     const dateInput = document.getElementById("bookingDate");
