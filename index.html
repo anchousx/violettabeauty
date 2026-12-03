@@ -539,6 +539,47 @@
 
     .faq { max-width: 820px; margin: 0 auto; }
 
+    .faq-more-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      margin: 28px 0 4px;
+      padding: 16px 22px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--sage-dark);
+      font-size: 14px;
+      font-weight: 600;
+      transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .faq-more-btn:hover {
+      border-color: #d7d0bf;
+      background: rgba(125, 143, 115, .08);
+      box-shadow: 0 10px 26px rgba(63, 70, 55, .06);
+    }
+
+    .faq-more-btn::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      margin-top: -3px;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: rotate(45deg);
+      transition: transform .25s ease;
+    }
+
+    .faq-more-btn[aria-expanded="true"]::after {
+      margin-top: 3px;
+      transform: rotate(-135deg);
+    }
+
+    .faq-more[hidden] { display: none; }
+
     details { border-bottom: 1px solid var(--line); }
 
     summary {
@@ -978,26 +1019,27 @@
           <summary>Сколько длится приём?</summary>
           <p>Консультация занимает около 30 минут и проводится бесплатно. Процедуры обычно занимают от 30 минут до 1,5 часа. Точное время зависит от выбранной услуги и состояния кожи.</p>
         </details>
-        <details>
-          <summary>Как записаться и отменить?</summary>
-          <p>Напишите в Telegram или оставьте заявку на странице. Перенести приём можно заранее - просто сообщите об этом в чате.</p>
-        </details>
-        <details>
-          <summary>Бесплатна ли первая консультация?</summary>
-          <p>Да. Знакомство и диагностика занимают около 30 минут и ничего не стоят. После них вы можете спокойно решить, делать процедуру или пока повременить - без давления и обязательств.</p>
-        </details>
-        <details>
-          <summary>Есть ли противопоказания?</summary>
-          <p>Есть, как у любой косметологической процедуры. Перед работой я спрашиваю про самочувствие, хронические заболевания, беременность и принимаемые препараты - вместе решаем, уместна ли процедура именно вам. При сомнениях лучше сначала проконсультироваться с врачом.</p>
-        </details>
-        <details>
-          <summary>Как подготовиться к приёму?</summary>
-          <p>На чистку лица удобнее прийти без макияжа. Перед электроэпиляцией за пару дней не пользуйтесь агрессивными скрабами и не загорайте. Точные рекомендации зависят от процедуры - я напомню их при записи.</p>
-        </details>
-        <details>
-          <summary>Как ухаживать за кожей после?</summary>
-          <p>На приёме я дам короткую инструкцию: что можно, что пока лучше исключить и на что смотреть. Если дома появятся вопросы, напишите в мессенджер - отвечу и при необходимости скорректирую уход.</p>
-        </details>
+        <button class="faq-more-btn" type="button" id="faqMoreBtn" aria-expanded="false" aria-controls="faqMore">
+          <span class="faq-more-label">Подробнее</span>
+        </button>
+        <div class="faq-more" id="faqMore" hidden>
+          <details>
+            <summary>Как записаться и отменить?</summary>
+            <p>Напишите в Telegram или оставьте заявку на странице. Перенести приём можно заранее - просто сообщите об этом в чате.</p>
+          </details>
+          <details>
+            <summary>Бесплатна ли первая консультация?</summary>
+            <p>Да. Знакомство и диагностика занимают около 30 минут и ничего не стоят. После них вы можете спокойно решить, делать процедуру или пока повременить - без давления и обязательств.</p>
+          </details>
+          <details>
+            <summary>Как подготовиться к приёму?</summary>
+            <p>На чистку лица удобнее прийти без макияжа. Перед электроэпиляцией за пару дней не пользуйтесь агрессивными скрабами и не загорайте. Точные рекомендации зависят от процедуры - я напомню их при записи.</p>
+          </details>
+          <details>
+            <summary>Как ухаживать за кожей после?</summary>
+            <p>На приёме я дам короткую инструкцию: что можно, что пока лучше исключить и на что смотреть. Если дома появятся вопросы, напишите в мессенджер - отвечу и при необходимости скорректирую уход.</p>
+          </details>
+        </div>
       </div>
     </section>
 
@@ -1228,6 +1270,19 @@
         });
       });
     });
+
+    const faqMore = document.getElementById("faqMore");
+    const faqMoreBtn = document.getElementById("faqMoreBtn");
+
+    if (faqMore && faqMoreBtn) {
+      const faqMoreLabel = faqMoreBtn.querySelector(".faq-more-label");
+      faqMoreBtn.addEventListener("click", () => {
+        const willOpen = faqMore.hidden;
+        faqMore.hidden = !willOpen;
+        faqMoreBtn.setAttribute("aria-expanded", String(willOpen));
+        if (faqMoreLabel) faqMoreLabel.textContent = willOpen ? "Свернуть" : "Подробнее";
+      });
+    }
 
     const dateInput = document.getElementById("bookingDate");
     const now = new Date();
