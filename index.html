@@ -497,6 +497,15 @@
       box-shadow: var(--shadow);
     }
 
+    .hp-input {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
     .field { display: flex; flex-direction: column; gap: 8px; }
     .field-wide { grid-column: 1 / -1; }
 
@@ -998,12 +1007,13 @@
             <label for="clientComment">Комментарий</label>
             <textarea id="clientComment" name="comment" placeholder="Что беспокоит в коже, есть ли аллергии, вопросы"></textarea>
           </div>
+          <input class="hp-input" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <label class="consent field-wide">
             <input id="clientConsent" name="consent" type="checkbox" required>
             <span>Я даю согласие на обработку персональных данных и принимаю <a href="privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a>.</span>
           </label>
-          <p class="form-note">Форма подготовит текст заявки и предложит отправить его в Telegram, WhatsApp или MAX. Также можно скопировать сообщение.</p>
-          <button class="btn" type="submit">Подготовить заявку</button>
+          <p class="form-note">Отправьте заявку - я свяжусь с вами, чтобы подтвердить время. Если отправка не пройдёт, можно отправить сообщение в Telegram, WhatsApp или MAX.</p>
+          <button class="btn" type="submit">Отправить заявку</button>
         </form>
       </div>
     </section>
@@ -1129,6 +1139,14 @@
     </div>
   </dialog>
 
+  <dialog id="successDialog">
+    <h3>Заявка отправлена</h3>
+    <p>Спасибо! Я получила заявку и свяжусь с вами, чтобы подтвердить время.</p>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="closeSuccessDialog">Хорошо</button>
+    </div>
+  </dialog>
+
   <script>
     document.documentElement.classList.add("js");
 
@@ -1146,7 +1164,8 @@
       max: "https://max.ru/u/f9LHodD0cOITyvyV43a7s0n8Dm-K78VKhsWP81EsoAHpWgCVOQpHQdkrIp4",
       twoGis: "https://2gis.ru/krasnoyarsk/search/%D0%9A%D0%B0%D0%B1%D0%B8%D0%BD%D0%B5%D1%82%20%D0%BA%D0%BE%D1%81%D0%BC%D0%B5%D1%82%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D0%B8%20%D0%B8%20%D1%8D%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE/firm/70000001100096235/92.940164%2C56.054219/tab/reviews?m=92.940136%2C56.054245%2F19.74",
       map: "https://2gis.ru/krasnoyarsk/firm/70000001100096235",
-      address: "Красноярск, ул. Краснодарская, 40а, стр. 1"
+      address: "Красноярск, ул. Краснодарская, 40а, стр. 1",
+      bookingEndpoint: "https://violetta-booking.vercel.app/api/booking"
     };
 
     const services = [
@@ -1322,6 +1341,7 @@
     dateInput.min = localToday;
 
     const dialog = document.getElementById("requestDialog");
+    const successDialog = document.getElementById("successDialog");
     const requestText = document.getElementById("requestText");
     const telegramButton = document.getElementById("dialogTelegram");
     const whatsappButton = document.getElementById("dialogWhatsapp");
@@ -1361,7 +1381,7 @@
       input.addEventListener("change", () => input.setCustomValidity(""));
     });
 
-    bookingForm.addEventListener("submit", (event) => {
+    bookingForm.addEventListener("submit", async (event) => {
       event.preventDefault();
 
       if (!isValidPhone(phoneInput.value)) {
@@ -1386,18 +1406,55 @@
       consentInput.setCustomValidity("");
 
       const data = new FormData(bookingForm);
+      const name = data.get("name");
+      const phone = formatPhone(phoneInput.value);
+      const service = data.get("service");
+      const date = data.get("date");
+      const time = data.get("time");
+      const comment = data.get("comment") || "";
       const message = [
         "Заявка на приём",
         "",
-        `Имя: ${data.get("name")}`,
-        `Телефон: ${formatPhone(phoneInput.value)}`,
-        `Услуга: ${data.get("service")}`,
-        `Дата: ${data.get("date")}`,
-        `Время: ${data.get("time")}`,
-        `Комментарий: ${data.get("comment") || "не указан"}`,
+        `Имя: ${name}`,
+        `Телефон: ${phone}`,
+        `Услуга: ${service}`,
+        `Дата: ${date}`,
+        `Время: ${time}`,
+        `Комментарий: ${comment || "не указан"}`,
         "",
         `${config.company} · ${config.name}, ${config.city}`
       ].join("\n");
+
+      if (config.bookingEndpoint) {
+        const submitButton = bookingForm.querySelector('button[type="submit"]');
+        const submitButtonText = submitButton.textContent;
+        submitButton.disabled = true;
+        submitButton.textContent = "Отправляю…";
+        try {
+          const response = await fetch(config.bookingEndpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name,
+              phone,
+              service,
+              date,
+              time,
+              comment,
+              website: data.get("website") || ""
+            })
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok || !result.ok) throw new Error("send failed");
+          bookingForm.reset();
+          if (successDialog) successDialog.showModal();
+          return;
+        } catch {
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = submitButtonText;
+        }
+      }
 
       requestText.value = message;
       telegramButton.setAttribute("href", `${config.telegram}?text=${encodeURIComponent(message)}`);
@@ -1407,6 +1464,10 @@
     });
 
     document.getElementById("closeDialog").addEventListener("click", () => dialog.close());
+
+    if (successDialog) {
+      document.getElementById("closeSuccessDialog").addEventListener("click", () => successDialog.close());
+    }
 
     copyButton.addEventListener("click", async () => {
       const original = copyButton.textContent;
